@@ -24,3 +24,19 @@ h2{font-size:22px;margin:0 0 6px;color:var(--coffee)}.sub{color:var(--muted);mar
 .toast{position:fixed;bottom:22px;left:22px;z-index:30;background:#2f241d;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13px}
 @media(max-width:800px){.layout{display:block;padding:18px 13px 90px}.sidebar{display:none}.mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #3b231410}.mobile-nav .nav-btn{display:grid;justify-items:center;gap:1px;padding:6px 9px;font-size:10px}.mobile-nav .ico{font-size:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:0 13px;height:64px}.user-email{display:none}.page-head{align-items:flex-start}.form-grid{grid-template-columns:1fr}.panel{padding:14px}}
 @media(max-width:380px){.cards{gap:8px}.stat{padding:13px}.stat .value{font-size:24px}.role-pill{display:none}}
+
+/* Campaign management */
+.campaign-notice{margin-bottom:16px}
+.campaign-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.campaign-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+.campaign-row:last-child{border-bottom:0}
+.campaign-row-main{min-width:0;flex:1}
+.campaign-row-main p{margin:5px 0;color:var(--ink);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.campaign-row-main small,.campaign-preview small{color:var(--muted);font-size:11px}
+.campaign-row-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.campaign-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}
+.campaign-preview{background:#f6f0e9;border:1px solid var(--line);border-radius:14px;padding:13px;margin:16px 0}
+.campaign-preview-title{font-size:12px;font-weight:700;color:var(--coffee);margin-bottom:9px}
+.campaign-preview-bubble{background:white;border-radius:12px;padding:12px;min-height:54px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+.campaign-modal{width:min(100%,620px)}
+@media(max-width:600px){.campaign-row{align-items:flex-start;flex-direction:column}.campaign-row-actions{width:100%;justify-content:space-between}.campaign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
