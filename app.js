@@ -57,7 +57,7 @@ const navItems = [
   ["dashboard","⌂","ראשי"],
   ["customers","♙","לקוחות"],
   ["offers","✦","מבצעים"],
-  ...(isAdmin()?[["team","♧","עובדים"],["settings","⚙","הגדרות"]]:[])
+  ...(isAdmin()?[["campaigns","✉","קמפיינים"],["team","♧","עובדים"],["settings","⚙","הגדרות"]]:[])
 ];
 function navMarkup(mobile=false){
   return navItems.map(([id,icon,label])=>`<button class="nav-btn ${page===id?"active":""}" data-page="${id}"><span class="ico">${icon}</span><span>${label}</span></button>`).join("");
@@ -79,6 +79,7 @@ async function renderPage(){
     if(page==="dashboard") await dashboardPage(el);
     else if(page==="customers") await customersPage(el);
     else if(page==="offers") await offersPage(el);
+    else if(page==="campaigns" && isAdmin()) await campaignsPage(el);
     else if(page==="team" && isAdmin()) await teamPage(el);
     else if(page==="settings" && isAdmin()) settingsPage(el);
     else {page="dashboard";await dashboardPage(el);}
@@ -168,6 +169,67 @@ function offerModal(offer=null){
     if(result.error){toast("לא ניתן לשמור את המבצע");return;}close();toast("המבצע נשמר");renderPage();
   };
 }
+
+async function campaignsPage(el){
+  const [saved, audience] = await Promise.all([
+    supabase.from("marketing_campaigns").select("id,title,message,audience,status,created_at,updated_at").order("created_at",{ascending:false}).limit(100),
+    supabase.from("customers").select("id",{count:"exact",head:true}).eq("marketing_consent",true)
+  ]);
+  if(saved.error) throw saved.error;
+  const campaigns=saved.data||[];
+  const audienceCount=audience.count??0;
+  el.innerHTML=`
+    <div class="page-head"><div><h2>קמפיינים</h2><p>יצירה וניהול של הודעות שיווקיות לחברי המועדון</p></div><button class="btn" id="newCampaign">＋ קמפיין חדש</button></div>
+    <div class="cards campaign-stats">
+      <div class="stat"><div class="label">לקוחות שאישרו פרסום</div><div class="value">${audienceCount}</div><div class="symbol">♙</div></div>
+      <div class="stat"><div class="label">טיוטות שמורות</div><div class="value">${campaigns.filter(x=>x.status==="draft").length}</div><div class="symbol">▤</div></div>
+      <div class="stat"><div class="label">ערוץ עתידי</div><div class="value" style="font-size:20px">SMS</div><div class="symbol">✉</div></div>
+      <div class="stat"><div class="label">שליחה בפועל</div><div class="value" style="font-size:20px">לא מחובר</div><div class="symbol">⌑</div></div>
+    </div>
+    <div class="notice campaign-notice">בשלב זה ניתן ליצור ולשמור טיוטות בלבד. שליחת SMS אינה פעילה עד לחיבור ספק שליחת הודעות. הרשימה והספירה כוללות רק לקוחות עם הסכמה שיווקית.</div>
+    <section class="panel"><div class="campaign-list-head"><h3>קמפיינים שמורים</h3><span class="tag">${campaigns.length} קמפיינים</span></div><div id="campaignList"></div></section>`;
+  document.getElementById("newCampaign").onclick=()=>campaignModal();
+  const list=document.getElementById("campaignList");
+  list.innerHTML=campaigns.length?campaigns.map(x=>`
+    <article class="campaign-row">
+      <div class="campaign-row-main"><strong>${esc(x.title)}</strong><p>${esc(x.message||"")}</p><small>${fmtDate(x.created_at)} · כל הלקוחות שאישרו פרסום</small></div>
+      <div class="campaign-row-actions"><span class="tag">טיוטה</span><button class="btn ghost small" data-campaign-edit="${x.id}">עריכה</button></div>
+    </article>`).join(""):`<div class="empty">עדיין אין קמפיינים. אפשר להתחיל ביצירת טיוטה ראשונה.</div>`;
+  list.querySelectorAll("[data-campaign-edit]").forEach(b=>b.onclick=()=>campaignModal(campaigns.find(x=>x.id===b.dataset.campaignEdit)));
+}
+
+function campaignModal(campaign=null){
+  const wrap=document.createElement("div");wrap.className="modal-backdrop";
+  wrap.innerHTML=`
+    <div class="modal campaign-modal"><div class="modal-head"><h3>${campaign?"עריכת קמפיין":"קמפיין חדש"}</h3><button class="btn ghost small" id="closeCampaign">✕</button></div>
+    <form id="campaignForm">
+      <div class="field"><label>שם הקמפיין *</label><input name="title" required maxlength="100" value="${esc(campaign?.title||"")}" placeholder="לדוגמה: מבצע סוף שבוע"></div>
+      <div class="field"><label>תוכן ההודעה *</label><textarea name="message" required rows="5" maxlength="1000" placeholder="כתבו כאן את ההודעה ללקוחות...">${esc(campaign?.message||"")}</textarea><div class="campaign-meta"><span id="messageCount">0 / 1000</span><span>תצוגה מקדימה תתעדכן בזמן אמת</span></div></div>
+      <div class="field"><label>קהל יעד</label><select name="audience"><option value="all_consented">כל הלקוחות שאישרו קבלת פרסומים</option></select></div>
+      <div class="campaign-preview"><div class="campaign-preview-title">תצוגה מקדימה</div><div id="campaignPreview" class="campaign-preview-bubble">${esc(campaign?.message||"כך תיראה ההודעה שלך...")}</div><small>הודעת דוגמה בלבד — לא נשלחת</small></div>
+      <div class="notice">הקמפיין יישמר כטיוטה בלבד. אין כרגע ספק SMS מחובר ולא ניתן לשלוח הודעות.</div>
+      <div class="form-actions"><button class="btn" type="submit">שמירת טיוטה</button><button class="btn ghost" type="button" id="cancelCampaign">ביטול</button><button class="btn ghost" type="button" disabled title="יתאפשר לאחר חיבור ספק SMS">שליחה (לא זמינה)</button></div>
+    </form></div>`;
+  document.body.appendChild(wrap);
+  const close=()=>wrap.remove();
+  wrap.querySelector("#closeCampaign").onclick=close;
+  wrap.querySelector("#cancelCampaign").onclick=close;
+  const message=wrap.querySelector('[name="message"]');
+  const updatePreview=()=>{wrap.querySelector("#messageCount").textContent=`${message.value.length} / 1000`;wrap.querySelector("#campaignPreview").textContent=message.value||"כך תיראה ההודעה שלך...";};
+  message.addEventListener("input",updatePreview);updatePreview();
+  wrap.querySelector("#campaignForm").onsubmit=async e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    const payload={title:String(f.get("title")||"").trim(),message:String(f.get("message")||"").trim(),audience:"all_consented",status:"draft",created_by:currentUser.id,updated_at:new Date().toISOString()};
+    if(!payload.title||!payload.message){toast("יש למלא שם ותוכן הודעה");return;}
+    const result=campaign
+      ?await supabase.from("marketing_campaigns").update({title:payload.title,message:payload.message,audience:payload.audience,status:"draft",updated_at:payload.updated_at}).eq("id",campaign.id)
+      :await supabase.from("marketing_campaigns").insert(payload);
+    if(result.error){console.error(result.error);toast("לא ניתן לשמור טיוטה. בדוק שהטבלה marketing_campaigns נוצרה ב-Supabase.");return;}
+    close();toast("הטיוטה נשמרה בהצלחה");renderPage();
+  };
+}
+
 async function teamPage(el){
   const {data,error}=await supabase.from("profiles").select("id,full_name,role,created_at").order("created_at",{ascending:false});
   if(error)throw error;profilesCache=data||[];
