@@ -40,3 +40,10 @@ h2{font-size:22px;margin:0 0 6px;color:var(--coffee)}.sub{color:var(--muted);mar
 .campaign-preview-bubble{background:white;border-radius:12px;padding:12px;min-height:54px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 .campaign-modal{width:min(100%,620px)}
 @media(max-width:600px){.campaign-row{align-items:flex-start;flex-direction:column}.campaign-row-actions{width:100%;justify-content:space-between}.campaign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Campaign heading and status badges */
+.campaign-row-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:5px}
+.campaign-row-heading strong,.campaign-created-date{font-size:14px;line-height:1.5}
+.campaign-row-heading strong{font-weight:700;color:var(--coffee)}
+.campaign-created-date{font-weight:500;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.tag.orange{background:#fff0d8;color:#9a5b00}
