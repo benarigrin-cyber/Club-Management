@@ -192,11 +192,25 @@ async function campaignsPage(el){
     <section class="panel"><div class="campaign-list-head"><h3>קמפיינים שמורים</h3><span class="tag">${campaigns.length} קמפיינים</span></div><div id="campaignList"></div></section>`;
   document.getElementById("newCampaign").onclick=()=>campaignModal();
   const list=document.getElementById("campaignList");
-  list.innerHTML=campaigns.length?campaigns.map(x=>`
+  list.innerHTML=campaigns.length?campaigns.map(x=>{
+    const isActive=x.status==="active";
+    const statusText=isActive?"קמפיין פעיל":"ממתין לשליחה";
+    return `
     <article class="campaign-row">
-      <div class="campaign-row-main"><strong>${esc(x.title)}</strong><p>${esc(x.message||"")}</p><small>${fmtDate(x.created_at)} · כל הלקוחות שאישרו פרסום</small></div>
-      <div class="campaign-row-actions"><span class="tag">טיוטה</span><button class="btn ghost small" data-campaign-edit="${x.id}">עריכה</button></div>
-    </article>`).join(""):`<div class="empty">עדיין אין קמפיינים. אפשר להתחיל ביצירת טיוטה ראשונה.</div>`;
+      <div class="campaign-row-main">
+        <div class="campaign-row-heading">
+          <strong>${esc(x.title)}</strong>
+          <span class="campaign-created-date">${fmtDate(x.created_at)}</span>
+        </div>
+        <p>${esc(x.message||"")}</p>
+        <small>כל הלקוחות שאישרו פרסום</small>
+      </div>
+      <div class="campaign-row-actions">
+        <span class="tag ${isActive?"green":"orange"}">${statusText}</span>
+        <button class="btn ghost small" data-campaign-edit="${x.id}">עריכה</button>
+      </div>
+    </article>`;
+  }).join(""):`<div class="empty">עדיין אין קמפיינים. אפשר להתחיל ביצירת טיוטה ראשונה.</div>`;
   list.querySelectorAll("[data-campaign-edit]").forEach(b=>b.onclick=()=>campaignModal(campaigns.find(x=>x.id===b.dataset.campaignEdit)));
 }
 
