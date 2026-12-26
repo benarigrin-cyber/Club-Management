@@ -47,3 +47,7 @@ h2{font-size:22px;margin:0 0 6px;color:var(--coffee)}.sub{color:var(--muted);mar
 .campaign-row-heading strong{font-weight:700;color:var(--coffee)}
 .campaign-created-date{font-weight:500;color:var(--muted);white-space:nowrap;flex-shrink:0}
 .tag.orange{background:#fff0d8;color:#9a5b00}
+
+/* Customer row actions */
+.customer-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}
+@media(max-width:800px){.customer-actions{gap:5px}}
