@@ -51,3 +51,9 @@ h2{font-size:22px;margin:0 0 6px;color:var(--coffee)}.sub{color:var(--muted);mar
 /* Customer row actions */
 .customer-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}
 @media(max-width:800px){.customer-actions{gap:5px}}
+
+/* Campaign actions: stack edit and delete controls vertically */
+.campaign-row-actions{display:flex;flex-direction:column;align-items:stretch;gap:7px;flex-shrink:0;width:132px}
+.campaign-row-actions .tag{justify-content:center}
+.campaign-row-actions .btn{width:100%}
+@media(max-width:600px){.campaign-row-actions{width:100%}}
