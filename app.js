@@ -119,7 +119,7 @@ async function customersPage(el){
         const customer=customersCache.find(x=>x.id===b.dataset.delete);
         if(!customer) return;
         const fullName=`${customer.first_name||""} ${customer.last_name||""}`.trim();
-        const confirmed=confirm(`להסיר לצמיתות את הלקוח ${fullName} (${customer.phone}) מרשימת חברי המועדון?\\n\\nלא ניתן לבטל פעולה זו.`);
+        const confirmed=confirm(`להסיר לצמיתות את הלקוח ${fullName} (${customer.phone}) מרשימת חברי המועדון?\n\nלא ניתן לבטל פעולה זו.`);
         if(!confirmed) return;
         b.disabled=true;
         const {data,error}=await supabase.from("customers").delete().eq("id",customer.id).select("id").maybeSingle();
