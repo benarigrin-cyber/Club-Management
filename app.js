@@ -108,12 +108,39 @@ async function customersPage(el){
   const {data,error}=await supabase.from("customers").select("id,first_name,last_name,phone,email,birthday,marketing_consent,created_at").order("created_at",{ascending:false}).limit(500);
   if(error) throw error; customersCache=data||[];
   el.innerHTML=`<div class="page-head"><div><h2>לקוחות</h2><p>חברי מועדון COFFEE CO</p></div><button class="btn" id="addCustomer">＋ לקוח חדש</button></div>
-    <section class="panel"><div class="toolbar"><input class="search" id="customerSearch" placeholder="חיפוש לפי שם, טלפון או דוא״ל"><span class="tag">${customersCache.length} לקוחות</span></div><div id="customerTable"></div></section>`;
+    <section class="panel"><div class="toolbar"><input class="search" id="customerSearch" placeholder="חיפוש לפי שם, טלפון או דוא״ל"><span class="tag" id="customersCount">${customersCache.length} לקוחות</span></div><div id="customerTable"></div></section>`;
   const draw=()=>{
     const q=document.getElementById("customerSearch").value.toLowerCase().trim();
     const rows=customersCache.filter(x=>`${x.first_name} ${x.last_name} ${x.phone} ${x.email||""}`.toLowerCase().includes(q));
-    document.getElementById("customerTable").innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>שם מלא</th><th>טלפון</th><th>דוא״ל</th><th>יום הולדת</th><th>דיוור</th>${isAdmin()?"<th>פעולות</th>":""}</tr></thead><tbody>${rows.map(x=>`<tr><td><strong>${esc(x.first_name)} ${esc(x.last_name)}</strong></td><td dir="ltr">${esc(x.phone)}</td><td>${esc(x.email||"—")}</td><td>${fmtDate(x.birthday)}</td><td>${x.marketing_consent?'<span class="tag green">מאושר</span>':'<span class="tag">לא מאושר</span>'}</td>${isAdmin()?`<td><button class="btn ghost small" data-edit="${x.id}">עריכה</button></td>`:""}</tr>`).join("")}</tbody></table></div>`:`<div class="empty">לא נמצאו לקוחות.</div>`;
-    if(isAdmin()) document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>customerModal(customersCache.find(x=>x.id===b.dataset.edit))));
+    document.getElementById("customerTable").innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>שם מלא</th><th>טלפון</th><th>דוא״ל</th><th>יום הולדת</th><th>דיוור</th>${isAdmin()?"<th>פעולות</th>":""}</tr></thead><tbody>${rows.map(x=>`<tr><td><strong>${esc(x.first_name)} ${esc(x.last_name)}</strong></td><td dir="ltr">${esc(x.phone)}</td><td>${esc(x.email||"—")}</td><td>${fmtDate(x.birthday)}</td><td>${x.marketing_consent?'<span class="tag green">מאושר</span>':'<span class="tag">לא מאושר</span>'}</td>${isAdmin()?`<td><div class="customer-actions"><button class="btn ghost small" data-edit="${x.id}">עריכה</button><button class="btn danger small" data-delete="${x.id}">מחיקה</button></div></td>`:""}</tr>`).join("")}</tbody></table></div>`:`<div class="empty">לא נמצאו לקוחות.</div>`;
+    if(isAdmin()) {
+      document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>customerModal(customersCache.find(x=>x.id===b.dataset.edit))));
+      document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",async()=>{
+        const customer=customersCache.find(x=>x.id===b.dataset.delete);
+        if(!customer) return;
+        const fullName=`${customer.first_name||""} ${customer.last_name||""}`.trim();
+        const confirmed=confirm(`למחוק לצמיתות את הלקוח ${fullName} (${customer.phone}) מרשימת חברי המועדון?\\n\\nלא ניתן לבטל פעולה זו.`);
+        if(!confirmed) return;
+        b.disabled=true;
+        const {data,error}=await supabase.from("customers").delete().eq("id",customer.id).select("id").maybeSingle();
+        if(error){
+          console.error("Customer delete failed:",error);
+          toast(error.code==="42501"?"אין הרשאת מחיקה. יש להריץ את קובץ הרשאות המחיקה ב-Supabase.":"לא ניתן למחוק את הלקוח. בדוק אם קיימים נתונים המקושרים אליו.");
+          b.disabled=false;
+          return;
+        }
+        if(!data){
+          toast("המחיקה לא בוצעה. ייתכן שחסרה הרשאת DELETE ב-Supabase.");
+          b.disabled=false;
+          return;
+        }
+        customersCache=customersCache.filter(x=>x.id!==customer.id);
+        toast("הלקוח הוסר מרשימת חברי המועדון");
+        draw();
+        const count=document.getElementById("customersCount");
+        if(count) count.textContent=`${customersCache.length} לקוחות`;
+      }));
+    }
   };
   draw();document.getElementById("customerSearch").addEventListener("input",draw);
   document.getElementById("addCustomer").addEventListener("click",()=>customerModal());
