@@ -53,14 +53,16 @@ async function loadSession() {
   await renderShell();
 }
 
-const navItems = [
-  ["dashboard","⌂","ראשי"],
-  ["customers","♙","לקוחות"],
-  ["offers","✦","מבצעים"],
-  ...(isAdmin()?[["campaigns","✉","קמפיינים"],["team","♧","עובדים"],["settings","⚙","הגדרות"]]:[])
-];
+function getNavItems(){
+  return [
+    ["dashboard","⌂","ראשי"],
+    ["customers","♙","לקוחות"],
+    ["offers","✦","מבצעים"],
+    ...(isAdmin()?[["campaigns","✉","קמפיינים"],["team","♧","עובדים"],["settings","⚙","הגדרות"]]:[])
+  ];
+}
 function navMarkup(mobile=false){
-  return navItems.map(([id,icon,label])=>`<button class="nav-btn ${page===id?"active":""}" data-page="${id}"><span class="ico">${icon}</span><span>${label}</span></button>`).join("");
+  return getNavItems().map(([id,icon,label])=>`<button class="nav-btn ${page===id?"active":""}" data-page="${id}"><span class="ico">${icon}</span><span>${label}</span></button>`).join("");
 }
 async function renderShell(){
   root.innerHTML=`<div class="app-shell">
