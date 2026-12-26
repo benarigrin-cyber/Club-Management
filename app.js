@@ -243,7 +243,7 @@ async function campaignsPage(el){
   list.querySelectorAll("[data-campaign-delete]").forEach(b=>b.onclick=async()=>{
     const campaign=campaigns.find(x=>x.id===b.dataset.campaignDelete);
     if(!campaign) return;
-    const confirmed=confirm(`למחוק לצמיתות את הקמפיין "${campaign.title}"?\\n\\nלא ניתן לבטל פעולה זו.`);
+    const confirmed=confirm(`למחוק לצמיתות את הקמפיין "${campaign.title}"?\n\nלא ניתן לבטל פעולה זו.`);
     if(!confirmed) return;
     b.disabled=true;
     b.textContent="מוחק…";
