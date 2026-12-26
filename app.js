@@ -235,10 +235,34 @@ async function campaignsPage(el){
       <div class="campaign-row-actions">
         <span class="tag ${isActive?"green":"orange"}">${statusText}</span>
         <button class="btn ghost small" data-campaign-edit="${x.id}">עריכה</button>
+        <button class="btn danger small" data-campaign-delete="${x.id}">מחיקת קמפיין</button>
       </div>
     </article>`;
   }).join(""):`<div class="empty">עדיין אין קמפיינים. אפשר להתחיל ביצירת טיוטה ראשונה.</div>`;
   list.querySelectorAll("[data-campaign-edit]").forEach(b=>b.onclick=()=>campaignModal(campaigns.find(x=>x.id===b.dataset.campaignEdit)));
+  list.querySelectorAll("[data-campaign-delete]").forEach(b=>b.onclick=async()=>{
+    const campaign=campaigns.find(x=>x.id===b.dataset.campaignDelete);
+    if(!campaign) return;
+    const confirmed=confirm(`למחוק לצמיתות את הקמפיין "${campaign.title}"?\\n\\nלא ניתן לבטל פעולה זו.`);
+    if(!confirmed) return;
+    b.disabled=true;
+    b.textContent="מוחק…";
+    const {data,error}=await supabase.from("marketing_campaigns").delete().eq("id",campaign.id).select("id").maybeSingle();
+    if(error){
+      console.error("Campaign delete failed:",error);
+      toast("לא ניתן למחוק את הקמפיין. בדוק את הרשאות המשתמש ב-Supabase.");
+      b.disabled=false;
+      b.textContent="מחיקת קמפיין";
+      return;
+    }
+    if(!data){
+      toast("הקמפיין לא נמחק. ייתכן שאין הרשאה או שהוא כבר הוסר.");
+      renderPage();
+      return;
+    }
+    toast("הקמפיין נמחק בהצלחה");
+    renderPage();
+  });
 }
 
 function campaignModal(campaign=null){
